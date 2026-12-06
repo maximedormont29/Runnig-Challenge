@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RUNNING CHALLENGE</title>
+<style>
+:root{--bg:#f3f6fb;--panel:#fff;--text:#14213a;--muted:#5d6b82;--line:#d8e0ec;--accent:#0f9d73;--on:#fff;--field:#fff;--gold:#b98a10;--silver:#7b8798;--bronze:#b5693a;--red:#c0392b;--hover:#eaf0f8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#0b1220;--panel:#121d30;--text:#eef4ff;--muted:#9fb0c8;--line:#293a55;--accent:#65d6ad;--on:#082018;--field:#0d1728;--gold:#f6c85f;--silver:#c5d0df;--bronze:#d99566;--red:#ff7b83;--hover:#20324d;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0b1220;--panel:#121d30;--text:#eef4ff;--muted:#9fb0c8;--line:#293a55;--accent:#65d6ad;--on:#082018;--field:#0d1728;--gold:#f6c85f;--silver:#c5d0df;--bronze:#d99566;--red:#ff7b83;--hover:#20324d;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:24px max(18px,calc((100vw - 1100px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--panel)}
+h1{font-size:clamp(22px,4vw,31px);margin:0;letter-spacing:.04em}header p{margin:3px 0 0;color:var(--muted)}h2{font-size:18px;margin:0}
+main{max-width:1100px;margin:22px auto;padding:0 16px 60px;display:grid;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+summary{cursor:pointer;font-weight:700}details[open]>summary{margin-bottom:12px}
+input,select,button{font:inherit}input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--text);outline:none}input:focus,select:focus{border-color:var(--accent)}
+button{border:0;border-radius:10px;padding:9px 13px;background:var(--accent);color:var(--on);font-weight:700;cursor:pointer}button.sec{background:var(--hover);color:var(--text);border:1px solid var(--line)}button.danger{background:transparent;color:var(--red);border:1px solid var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>input{flex:1;min-width:120px}.bar{display:grid;grid-template-columns:minmax(150px,1fr) 2fr;gap:10px}
+.tb{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;max-height:150px;overflow:auto}.chip{background:var(--hover);color:var(--text);border:1px solid var(--line);font-weight:500}.chip.on{background:var(--accent);color:var(--on)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}.stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.stat small{color:var(--muted);display:block}.stat strong{font-size:22px;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:12px;color:var(--muted)}tr.me td{background:var(--hover)}tr[data-c]{cursor:pointer}
+.tag{font-size:12px;border:1px solid var(--line);padding:2px 8px;border-radius:30px;color:var(--muted);font-weight:400}.hint{color:var(--muted);font-size:13px}.hidden{display:none!important}
+.empty{padding:26px;text-align:center;color:var(--muted)}.chartbox{height:240px;margin:6px 0 12px}.chartbox canvas{width:100%;height:100%}
+.g1{color:var(--gold);font-weight:700}.g2{color:var(--silver);font-weight:700}.g3{color:var(--bronze);font-weight:700}.sub{margin-bottom:12px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}label{display:block;color:var(--muted);font-size:13px;margin-bottom:4px}
+.bk{height:6px;border-radius:4px;background:var(--accent);opacity:.7;min-width:4px}
+.ov{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}.ov>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:380px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90vw}#toast.on{opacity:1}
+@media(max-width:640px){.bar{grid-template-columns:1fr}}
+</style></head><body>
+<header><div><h1>RUNNING CHALLENGE</h1><p>Compare tes records avec tes amis.</p></div><div class="row"><button class="sec" id="themeBtn" title="Basculer mode clair / sombre">🌙 Mode sombre</button><button class="sec" id="expBtn">↓ Export CSV</button><button class="sec" id="bakBtn">Sauvegarde</button><button class="sec" id="resBtn">Restaurer</button><input type="file" id="f2" accept=".json" hidden></div></header>
+<main>
+<section class="panel"><div class="tb"><h2>Défi entre amis</h2><div class="row"><span class="tag" id="mode">chargement…</span><button id="shareBtn">🔗 Inviter des amis</button></div></div><div id="shareBox" class="row hidden" style="margin-bottom:12px"><input id="shareUrl" readonly><button class="sec" id="shareCopy">Copier le lien</button></div><div class="fg"><div><label>Ton pseudo (visible par tes amis)</label><input id="pseudo" maxlength="24" placeholder="Ex. Léa"></div></div><details open><summary>🏆 Classement général</summary><div class="tw" id="gen"></div></details></section>
+<section class="panel"><div class="bar"><select id="pick" aria-label="Distance"></select><input id="segq" class="hidden" placeholder="Chercher un segment (tape quelques lettres)…" autocomplete="off"></div><div id="segList" class="chips hidden"></div></section>
+<div id="detail"></div>
+<details class="panel" id="addBox"><summary id="addT">＋ Ajouter une performance</summary>
+<form id="frm"><div class="fg">
+<div><label>Catégorie</label><select id="kind"><option value="distance">Distance</option><option value="segment">Segment</option></select></div>
+<div id="dWrap"><label>Distance</label><select id="dist"></select></div>
+<div id="sWrap" class="hidden"><label>Nom du segment</label><input id="sname" list="segDL" autocomplete="off"><datalist id="segDL"></datalist><small class="hint" id="sInfo"></small></div>
+<div id="kWrap" class="hidden"><label>Distance du segment (km)</label><input id="skm" inputmode="decimal" placeholder="Ex. 1.2"></div>
+<div><label>Temps</label><input id="time" placeholder="19:42 ou 1:32:15" required></div>
+<div><label>Date</label><input id="date" type="date" required></div>
+<div><label>Commentaire</label><input id="note" maxlength="120"></div></div>
+<div class="row"><button type="submit" id="okBtn">Enregistrer</button><button type="button" class="sec hidden" id="cancelBtn">Annuler la modification</button></div></form></details>
+<details class="panel"><summary>⇪ Synchroniser avec Strava</summary>
+<p class="hint">Sur Strava : Paramètres → Mon compte → « Télécharger ou supprimer vos données » → demande l’archive, puis importe ici le fichier <b>activities.csv</b>. <b>Étape 1</b> : activities.csv repère tes sorties de course à pied (trails inclus). <b>Étape 2</b> : dans le dossier <b>activities</b> de l’archive, sélectionne tous les fichiers .gpx (Ctrl+A) : la page calcule ton meilleur 400 m, 1, 5, 10, 15, 20 km, semi ou marathon <i>à l’intérieur de chaque sortie</i> et les classe dans la bonne distance. Ces temps remplacent les estimations de l’étape 1. Pas de doublon si tu réimportes.</p>
+<div class="row"><button id="impBtn">1 · Importer activities.csv</button><button id="gpxBtn">2 · Importer les fichiers GPX</button></div><input type="file" id="f1" accept=".csv,text/csv" hidden><input type="file" id="f3" accept=".gpx" multiple hidden></details>
+</main>
+<div id="dlg" class="ov hidden"><div><p id="dlgMsg"></p><div class="row"><button id="dlgOk">Confirmer</button><button class="sec" id="dlgNo">Annuler</button></div></div></div>
+<div id="toast" role="status"></div>
+<script>
+const $=i=>document.getElementById(i);
+const DIST={"400 m":.4,"1 km":1,"5 km":5,"10 km":10,"15 km":15,"20 km":20,"Semi-marathon":21.0975,"Marathon":42.195};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const fmt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,"0");return h?`${h}:${p(m)}:${p(x)}`:`${m}:${p(x)}`};
+const parseT=t=>{const p=t.trim().split(":").map(Number);if(!p[0]&&p.length==1||p.length>3||p.some(n=>isNaN(n)||n<0))return null;return p.reduce((a,n)=>a*60+n,0)};
+const pace=(s,km)=>km?fmt(s/km)+" /km":"—";
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>iso(new Date());
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+""+Math.random();
+let S={name:"",entries:[],segs:{}},sel={mode:"dist",key:"5 km"},editId=null,q="",CH=null;
+let save=()=>{},extra=()=>"",onRender=()=>{},allSegs=()=>Object.keys(S.segs),segKm=s=>S.segs[s]||0;
+const commit=()=>{save();render()};
+const touch=k=>{S.recent=[k,...(S.recent||[]).filter(x=>norm(x)!==norm(k))].slice(0,3);save()};
+const kmOf=(t,k)=>t==="distance"?DIST[k]:segKm(k);
+const rows=(t,k)=>S.entries.filter(e=>e.type===t&&(t==="segment"?norm(e.key)===norm(k):e.key===k)).sort((a,b)=>a.seconds-b.seconds);
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3400)}
+function ask(m){return new Promise(r=>{$("dlgMsg").textContent=m;$("dlg").classList.remove("hidden");const f=v=>{$("dlg").classList.add("hidden");r(v)};$("dlgOk").onclick=()=>f(true);$("dlgNo").onclick=()=>f(false)})}
+function chart(cv,L){const st=getComputedStyle(document.documentElement),c=n=>st.getPropertyValue(n).trim(),ctx=cv.getContext("2d"),w=cv.clientWidth,h=cv.clientHeight,r=window.devicePixelRatio||1;cv.width=w*r;cv.height=h*r;ctx.setTransform(r,0,0,r,0,0);ctx.clearRect(0,0,w,h);
+ if(!L.length){ctx.fillStyle=c("--muted");ctx.textAlign="center";ctx.font="14px system-ui";ctx.fillText("Pas encore de performance.",w/2,h/2);return}
+ const P={l:52,r:16,t:16,b:30},v=L.map(e=>e.seconds),mn=Math.min(...v),mx=Math.max(...v),pd=Math.max(5,(mx-mn)*.15),lo=mn-pd,hi=mx+pd,X=i=>P.l+(L.length==1?.5:i/(L.length-1))*(w-P.l-P.r),Y=s=>P.t+(s-lo)/(hi-lo)*(h-P.t-P.b);
+ ctx.font="11px system-ui";ctx.lineWidth=1;for(let i=0;i<4;i++){const s=lo+(hi-lo)*i/3,y=Y(s);ctx.strokeStyle=c("--line");ctx.beginPath();ctx.moveTo(P.l,y);ctx.lineTo(w-P.r,y);ctx.stroke();ctx.fillStyle=c("--muted");ctx.textAlign="right";ctx.fillText(fmt(s),P.l-6,y+4)}
+ ctx.strokeStyle=c("--accent");ctx.lineWidth=2.5;ctx.beginPath();L.forEach((e,i)=>i?ctx.lineTo(X(i),Y(e.seconds)):ctx.moveTo(X(i),Y(e.seconds)));ctx.stroke();
+ L.forEach((e,i)=>{ctx.fillStyle=e.seconds===mn?c("--gold"):c("--accent");ctx.beginPath();ctx.arc(X(i),Y(e.seconds),e.seconds===mn?6:4,0,7);ctx.fill();if(L.length<=8||i==0||i==L.length-1){ctx.fillStyle=c("--muted");ctx.textAlign="center";ctx.fillText(e.date.slice(2),X(i),h-10)}})}
+const paint=()=>{const cv=$("cv");if(cv&&CH)chart(cv,CH)};
+addEventListener("resize",paint);matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paint);
+function render(){
+ $("pick").innerHTML=Object.keys(DIST).map(d=>`<option ${sel.mode==="dist"&&sel.key===d?"selected":""}>${d}</option>`).join("")+`<option value="__seg" ${sel.mode==="seg"?"selected":""}>🔎 Segments…</option>`;
+ const sg=sel.mode==="seg";$("segq").classList.toggle("hidden",!sg);$("segList").classList.toggle("hidden",!sg);
+ if(sg){const n=norm(q),all=allSegs(),m=n?all.filter(s=>norm(s).includes(n)).sort((a,b)=>a.localeCompare(b,"fr")):(S.recent||[]).filter(s=>all.some(a=>norm(a)===norm(s))).slice(0,3);
+  if(q&&m.length===1&&sel.key!==m[0]){sel.key=m[0];touch(m[0])}
+  const sh=m.slice(0,8);
+  $("segList").innerHTML=(!n&&m.length?'<span class="hint">Derniers recherchés :</span>':"")+(sh.length?sh.map(s=>`<button class="chip ${s===sel.key?"on":""}" data-s="${esc(s)}">${esc(s)}${segKm(s)?` · ${segKm(s)} km`:""}</button>`).join(""):n?'<span class="hint">Aucun segment ne correspond.</span>':'<span class="hint">Tape quelques lettres pour chercher un segment.</span>')+(m.length>8?`<span class="hint">+${m.length-8} autres : continue de taper…</span>`:"");
+  $("segList").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{sel.key=b.dataset.s;touch(sel.key);render()})}
+ $("segDL").innerHTML=allSegs().map(s=>`<option value="${esc(s)}">`).join("");
+ detail();onRender()}
+function detail(){
+ const t=sel.mode==="dist"?"distance":"segment",k=sel.key,box=$("detail");
+ if(!k){CH=null;box.innerHTML='<div class="panel empty">Tape les premières lettres d’un segment : la liste se réduit au fur et à mesure.</div>';return}
+ const L=rows(t,k),km=kmOf(t,k),b=L[0],byD=[...L].sort((a,c)=>c.date.localeCompare(a.date)),mine=t==="segment"&&k in S.segs;
+ const st=[["Record",b?fmt(b.seconds):"—"],["Allure du record",b?pace(b.seconds,km):"—"],["Dernière",byD[0]?fmt(byD[0].seconds):"—"],["Performances",L.length]];
+ if(t==="distance"){let o=null;for(const d in DIST){const r=rows("distance",d)[0];if(d!==k&&r&&(!o||Math.abs(Math.log(DIST[d]/DIST[k]))<Math.abs(Math.log(DIST[o.n]/DIST[k]))))o={n:d,s:r.seconds}}if(o)st.push([`Prévision (d’après ${o.n})`,fmt(o.s*Math.pow(DIST[k]/DIST[o.n],1.06))])}
+ box.innerHTML=extra(t,k)+`<section class="panel"><div class="tb"><h2>${esc(k)} ${km?`<span class="tag">${km} km</span>`:""}</h2></div>
+ ${mine?`<details class="sub"><summary>Modifier ou supprimer ce segment</summary><div class="row"><input id="sgName" value="${esc(k)}"><input id="sgKm" inputmode="decimal" placeholder="km" value="${km||""}"><button id="sgSave">Enregistrer</button><button class="danger" id="sgDel">Supprimer le segment</button></div></details>`:""}
+ <div class="stats">${st.map(x=>`<div class="stat"><small>${esc(x[0])}</small><strong>${x[1]}</strong></div>`).join("")}</div>
+ <div class="chartbox"><canvas id="cv"></canvas></div>
+ ${L.length?`<div class="tw"><table><thead><tr><th>#</th><th>Temps</th><th>Allure</th><th>Date</th><th>Commentaire</th><th></th></tr></thead><tbody>${L.map((e,i)=>`<tr><td class="${i<3?"g"+(i+1):""}">${i+1}</td><td>${fmt(e.seconds)}</td><td>${pace(e.seconds,km)}</td><td>${esc(e.date)}</td><td>${esc(e.note||"—")}</td><td><div class="row"><button class="sec" data-e="${e.id}">Modifier</button><button class="danger" data-d="${e.id}">Supprimer</button></div></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">Aucune performance ici pour l’instant.</div>'}</section>`;
+ CH=[...L].sort((a,c)=>a.date.localeCompare(c.date));paint();
+ box.querySelectorAll("[data-e]").forEach(x=>x.onclick=()=>editEntry(x.dataset.e));
+ box.querySelectorAll("[data-d]").forEach(x=>x.onclick=async()=>{if(await ask("Supprimer cette performance ?")){S.entries=S.entries.filter(e=>e.id!==x.dataset.d);commit();toast("Performance supprimée.")}});
+ if(mine){$("sgSave").onclick=()=>{const n=$("sgName").value.trim(),v=parseFloat($("sgKm").value.replace(",","."))||0;if(!n)return toast("Nom requis.");if(n!==k){delete S.segs[k];S.entries.forEach(e=>{if(e.type==="segment"&&e.key===k)e.key=n});sel.key=n}S.segs[n]=v;commit();toast("Segment mis à jour.")};
+ $("sgDel").onclick=async()=>{if(await ask(`Supprimer « ${k} » et toutes ses performances ?`)){delete S.segs[k];S.entries=S.entries.filter(e=>!(e.type==="segment"&&e.key===k));sel={mode:"seg",key:""};q="";$("segq").value="";commit();toast("Segment supprimé.")}}}}
+function editEntry(id){const e=S.entries.find(x=>x.id===id);if(!e)return;editId=id;$("kind").value=e.type;$("kind").onchange();
+ if(e.type==="distance")$("dist").value=e.key;else{$("sname").value=e.key;$("skm").value=segKm(e.key)||"";syncSeg()}
+ $("time").value=fmt(e.seconds);$("date").value=e.date;$("note").value=e.note||"";$("addT").textContent="✎ Modifier une performance";$("cancelBtn").classList.remove("hidden");$("addBox").open=true;$("addBox").scrollIntoView({behavior:"smooth"})}
+function cancelEdit(){editId=null;$("frm").reset();$("date").value=today();$("kind").onchange();$("addT").textContent="＋ Ajouter une performance";$("cancelBtn").classList.add("hidden")}
+$("cancelBtn").onclick=cancelEdit;
+let autoKm=false;
+function syncSeg(){const s=$("kind").value==="segment",v=$("sname").value.trim(),ex=v&&allSegs().some(a=>norm(a)===norm(v)),k=ex?segKm(v):0;
+ if(k){$("skm").value=k;autoKm=true}else if(autoKm){$("skm").value="";autoKm=false}
+ $("kWrap").classList.toggle("hidden",!s||k>0);$("sInfo").textContent=k?`Segment connu : ${k} km (rempli automatiquement)`:""}
+$("kind").onchange=()=>{const s=$("kind").value==="segment";$("dWrap").classList.toggle("hidden",s);$("sWrap").classList.toggle("hidden",!s);syncSeg()};
+$("sname").addEventListener("input",syncSeg);
+$("dist").innerHTML=Object.keys(DIST).map(d=>`<option>${d}</option>`).join("");$("dist").value="5 km";
+$("frm").onsubmit=e=>{e.preventDefault();const type=$("kind").value,sec=parseT($("time").value),date=$("date").value;
+ if(!sec||sec<=0)return toast("Temps invalide : utilise mm:ss ou h:mm:ss.");if(!date)return toast("Indique une date.");
+ const o={id:editId||uid(),type,seconds:sec,date,note:$("note").value.trim()};
+ if(type==="distance")o.key=$("dist").value;else{const n=$("sname").value.trim();if(!n)return toast("Indique un segment.");o.key=n;const km=parseFloat($("skm").value.replace(",","."));if(km>0)S.segs[n]=km;else if(!(n in S.segs))S.segs[n]=segKm(n)}
+ const i=S.entries.findIndex(x=>x.id===editId);if(i>=0)S.entries[i]={...S.entries[i],...o};else S.entries.push(o);
+ sel=type==="distance"?{mode:"dist",key:o.key}:{mode:"seg",key:o.key};if(type==="segment")touch(o.key);q="";$("segq").value="";cancelEdit();commit();toast("Performance enregistrée.")};
+$("pick").onchange=()=>{const v=$("pick").value;if(v==="__seg"){sel={mode:"seg",key:""};q="";$("segq").value=""}else sel={mode:"dist",key:v};render()};
+$("segq").oninput=()=>{q=$("segq").value;if(sel.key&&!norm(sel.key).includes(norm(q)))sel.key="";render()};
+const FR={janv:0,fevr:1,mars:2,avr:3,mai:4,juin:5,juil:6,aout:7,sept:8,oct:9,nov:10,dec:11};
+function pdate(s){const m=norm(s).match(/(\d{1,2})\s+([a-z]+)\.?,?\s+(\d{4})/);if(m&&FR[m[2]]!==undefined)return `${m[3]}-${String(FR[m[2]]+1).padStart(2,"0")}-${m[1].padStart(2,"0")}`;const d=new Date(s);return isNaN(d)?null:iso(d)}
+function parseCSV(t){const R=[];let r=[],c="",q=0;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=0}else c+=h}else if(h==='"')q=1;else if(h===","){r.push(c);c=""}else if(h==="\n"){r.push(c);R.push(r);r=[];c=""}else if(h!=="\r")c+=h}if(c||r.length){r.push(c);R.push(r)}return R}
+function importCSV(txt){const R=parseCSV(txt.replace(/^\uFEFF/,""));if(R.length<2)return toast("Fichier vide.");
+ const H=R[0].map(h=>norm(h.trim())),F=re=>H.findIndex(h=>re.test(h)),L=re=>{let x=-1;H.forEach((h,i)=>{if(re.test(h))x=i});return x},dc=H.map((h,i)=>h==="distance"?i:-1).filter(i=>i>=0),
+ c={dt:F(/^(activity date|date de l.activite)$/),ty:F(/^(activity type|type d.activite)$/),nm:F(/^(activity name|nom de l.activite)$/),id:F(/^(activity id|id de l.activite)$/),mv:L(/^(moving time|duree de deplacement|temps de deplacement)$/),el:L(/^(elapsed time|temps ecoule)$/),di:dc[dc.length-1]};
+ if(c.dt<0||c.di===undefined||(c.mv<0&&c.el<0))return toast("Colonnes non reconnues : utilise le fichier activities.csv de l’archive Strava.");
+ const isRun=t=>{t=norm(t);return /course|run|trail|jog|footing/.test(t)&&!/velo|bike|ride|ski|nat|swim|walk|marche|rando|hik/.test(t)};
+ const seen=new Set(S.entries.map(e=>e.sid&&e.sid.split("|")[0]).filter(Boolean));let n=0,runs=0,old=0;
+ for(const r of R.slice(1)){if(c.ty>=0&&!isRun(r[c.ty]||""))continue;runs++;
+  let d=parseFloat((r[c.di]||"").replace(",","."));if(!d)continue;if(dc.length>1||d>1000)d/=1000;
+  const sec=parseFloat((r[c.mv>=0?c.mv:c.el]||"").replace(",",".")),date=pdate(r[c.dt]||"");if(!sec||!date)continue;
+  if(c.id>=0&&r[c.id]){S.acts=S.acts||{};S.acts[r[c.id]]={n:r[c.nm]||"",d:date}}
+  const key=Object.keys(DIST).find(k=>DIST[k]>=1&&d>=DIST[k]*.99&&d<=DIST[k]*1.08);if(!key)continue;
+  const sid=(c.id>=0&&r[c.id]?r[c.id]:date+d)+"";if(seen.has(sid)){old++;continue}
+  const nm=r[c.nm]||"",tr=/trail/.test(norm((r[c.ty]||"")+" "+nm));
+  S.entries.push({id:uid(),type:"distance",key,seconds:Math.round(sec*DIST[key]/d),date,note:`Strava${tr?" trail":""} · ${nm} (${d.toFixed(2).replace(".",",")} km${d>DIST[key]*1.01?` → ramené à ${key}`:""})`,sid});seen.add(sid);n++}
+ commit();toast(n?`${runs} sorties de course trouvées : ${n} classée(s) sur une distance.`:old?"Déjà à jour : rien de nouveau.":`${runs} sorties de course trouvées, aucune proche d’une distance suivie.`)}
+const HAV=(a,b,c,d)=>{const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 12742000*Math.asin(Math.sqrt(h))};
+function efforts(txt){const doc=new DOMParser().parseFromString(txt,"application/xml"),D=[],T=[];let pl=null,pt=0,dd=0,mt=0;
+ for(const p of doc.getElementsByTagName("trkpt")){const te=p.getElementsByTagName("time")[0];if(!te)continue;const lat=+p.getAttribute("lat"),lon=+p.getAttribute("lon"),t=Date.parse(te.textContent)/1e3;if(isNaN(t)||isNaN(lat))continue;
+  if(pl){const dt=t-pt;if(dt<=0)continue;const ds=HAV(pl[0],pl[1],lat,lon);if(ds/dt>12)continue;dd+=ds;if(dt<=20)mt+=dt}
+  pl=[lat,lon];pt=t;D.push(dd);T.push(mt)}
+ const res={};if(D.length<2)return{tot:dd,res};
+ for(const k in DIST){const L=DIST[k]*1000;if(L>dd)continue;let i=0,b=1e9;
+  for(let j=1;j<D.length;j++){const s=D[j]-L;if(s<0)continue;while(i+1<j&&D[i+1]<=s)i++;const f=D[i+1]>D[i]?(s-D[i])/(D[i+1]-D[i]):0,e=T[j]-(T[i]+f*(T[i+1]-T[i]));if(e<b)b=e}
+  if(b<1e9)res[k]=b}
+ return{tot:dd,res}}
+async function importGPX(files){const A=S.acts||{};if(!Object.keys(A).length)return toast("Importe d’abord activities.csv (pour repérer tes sorties de course), puis les GPX.");
+ const sids=new Set(S.entries.map(e=>e.sid).filter(Boolean));let n=0,runs=0,bad=0,i=0;
+ for(const f of files){if(++i%8==0){toast(`Analyse des GPX… ${i}/${files.length}`);await new Promise(r=>setTimeout(r))}
+  const id=f.name.replace(/\.gpx$/i,"");if(!/\.gpx$/i.test(f.name)||!A[id])continue;
+  let r;try{r=efforts(await f.text())}catch(e){bad++;continue}
+  const ks=Object.keys(r.res);if(!ks.length){bad++;continue}runs++;
+  S.entries=S.entries.filter(e=>e.sid!==id);
+  ks.forEach(k=>{const sid=id+"|"+k;if(sids.has(sid))return;sids.add(sid);S.entries.push({id:uid(),type:"distance",key:k,seconds:Math.round(r.res[k]),date:A[id].d,note:`GPX · meilleur ${k} dans « ${A[id].n} » (${(r.tot/1000).toFixed(2).replace(".",",")} km)`,sid});n++})}
+ commit();toast(runs?`${runs} sortie(s) analysée(s) : ${n} nouveau(x) temps ajouté(s).`:"Aucun GPX ne correspond à tes sorties de course (le nom du fichier doit être l’ID de l’activité).")}
+$("gpxBtn").onclick=()=>$("f3").click();
+$("f3").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)await importGPX(fs)};
+$("impBtn").onclick=()=>$("f1").click();
+$("f1").onchange=async e=>{const f=e.target.files[0];if(f)importCSV(await f.text());e.target.value=""};
+function dl(name,data){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/plain"}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){toast("Téléchargement annulé.")}}
+$("expBtn").onclick=()=>{if(!S.entries.length)return toast("Rien à exporter.");const q=v=>'"'+String(v).replace(/"/g,'""')+'"';dl("performances.csv","Type,Catégorie,Distance km,Temps,Secondes,Date,Commentaire\n"+S.entries.map(e=>[e.type,e.key,kmOf(e.type,e.key)||"",fmt(e.seconds),e.seconds,e.date,e.note||""].map(q).join(",")).join("\n"))};
+$("bakBtn").onclick=()=>dl("sauvegarde_running_records.json",JSON.stringify(S,null,2));
+$("resBtn").onclick=()=>$("f2").click();
+$("f2").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries))throw 0;
+ const en=d.entries.map(x=>x.key?x:{...x,key:x.type==="distance"?x.distance:x.segment}),sg=d.segs||Object.fromEntries((d.segments||[]).map(s=>[s,0]));
+ if(await ask("Remplacer les données actuelles par cette sauvegarde ?")){S={...S,entries:en,segs:sg};commit();toast("Sauvegarde restaurée.")}}catch(x){toast("Fichier de sauvegarde invalide.")}};
+$("date").value=today();
+/* ===== Thème clair / sombre ===== */
+const THEME_KEY="rr_theme";
+function applyTheme(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;localStorage.setItem(THEME_KEY,t||"");$("themeBtn").textContent=t==="light"?"☀️ Mode clair":t==="dark"?"🌙 Mode sombre":"🖥️ Auto"}
+$("themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme;applyTheme(cur==="dark"?"light":"dark")};
+applyTheme(localStorage.getItem(THEME_KEY)||"");
+/* ===== Données locales ===== */
+const KEY="rr_comp_local",PTS=[10,8,6,5,4,3,2,1],MED=["🥇","🥈","🥉"];
+let ME=null,ATH=[],mode="Mode solo — chaque appareil garde ses propres données";
+const cat=e=>e.type+"|"+(e.type==="segment"?norm(e.key):e.key);
+const pool=()=>[{id:ME||"me",name:S.name||"Moi",entries:S.entries,segs:S.segs,me:true},...ATH.filter(a=>a.id!==ME)];
+const best=(a,ck)=>(a.entries||[]).filter(e=>cat(e)===ck).sort((x,y)=>x.seconds-y.seconds)[0];
+allSegs=()=>{const m=new Map();pool().forEach(a=>{Object.keys(a.segs||{}).forEach(s=>{if(!m.has(norm(s)))m.set(norm(s),s)});(a.entries||[]).forEach(e=>{if(e.type==="segment"&&!m.has(norm(e.key)))m.set(norm(e.key),e.key)})});return[...m.values()]};
+segKm=s=>{for(const a of pool())for(const n in a.segs||{})if(norm(n)===norm(s)&&a.segs[n])return a.segs[n];return 0};
+save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+extra=(t,k)=>{const ck=t+"|"+(t==="segment"?norm(k):k),all=[],P=pool();
+ P.forEach(a=>(a.entries||[]).forEach(e=>{if(cat(e)===ck)all.push({a,e})}));all.sort((x,y)=>x.e.seconds-y.e.seconds);
+ const top=all.slice(0,20),lead=all[0]&&all[0].e.seconds,inTop=new Set(top.map(x=>x.a)),rest=[];
+ P.forEach(a=>{if(inTop.has(a))return;const i=all.findIndex(x=>x.a===a);if(i>=0)rest.push([i,all[i]])});rest.sort((x,y)=>x[0]-y[0]);
+ const row=(x,i)=>`<tr class="${x.a.me?"me":""}"><td>${MED[i]||i+1}</td><td>${esc(x.a.name||"Anonyme")}${x.a.me?" (moi)":""}</td><td><b>${fmt(x.e.seconds)}</b></td><td>${i?"+"+fmt(x.e.seconds-lead):"—"}</td><td>${esc(x.e.date)}</td><td style="min-width:90px"><div class="bk" style="width:${Math.round(lead/x.e.seconds*100)}%"></div></td></tr>`;
+ const names=new Set(all.map(x=>x.a));
+ return `<section class="panel"><div class="tb"><h2>🏆 Classement — ${esc(k)}</h2><span class="tag">${all.length} temps · ${names.size} coureur(s)</span></div>${all.length?`<div class="tw"><table><thead><tr><th>#</th><th>Coureur</th><th>Temps</th><th>Écart</th><th>Date</th><th></th></tr></thead><tbody>${top.map(row).join("")}${rest.length?`<tr><td colspan="6" style="height:18px;border-bottom:0"></td></tr><tr><td colspan="6" class="hint" style="border-bottom:0">Hors du top 20 — meilleur temps et position</td></tr>${rest.map(([i,x])=>row(x,i)).join("")}`:""}</tbody></table></div>`:'<div class="empty">Personne n’a encore de temps ici : sois le premier !</div>'}</section>`};
+onRender=()=>{const P=pool(),cats=new Set();P.forEach(a=>(a.entries||[]).forEach(e=>cats.add(cat(e))));
+ const T=P.map(a=>({a,pt:0,m:[0,0,0],n:0}));
+ cats.forEach(ck=>{const L=T.map(x=>({x,e:best(x.a,ck)})).filter(y=>y.e).sort((a,b)=>a.e.seconds-b.seconds);if(L.length<2)return;L.forEach((y,i)=>{y.x.pt+=PTS[i]??1;if(i<3)y.x.m[i]++;});L[0].x.n++});
+ T.sort((a,b)=>b.pt-a.pt||b.m[0]-a.m[0]);
+ $("gen").innerHTML=T.some(x=>x.pt)?`<table><thead><tr><th>#</th><th>Coureur</th><th>Points</th><th>🥇</th><th>🥈</th><th>🥉</th></tr></thead><tbody>${T.map((x,i)=>`<tr class="${x.a.me?"me":""}"><td>${i+1}</td><td>${esc(x.a.name||"Anonyme")}${x.a.me?" (moi)":""}</td><td><b>${x.pt}</b></td><td>${x.m[0]}</td><td>${x.m[1]}</td><td>${x.m[2]}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">Le classement général apparaît dès que 2 coureurs ont un temps sur la même distance ou le même segment (10-8-6-5… points par épreuve).</div>';
+ $("pseudo").value!==S.name&&document.activeElement!==$("pseudo")&&($("pseudo").value=S.name||"");$("mode").textContent=mode};
+$("pseudo").onchange=()=>{S.name=$("pseudo").value.trim().slice(0,24);commit();toast("Pseudo enregistré.")};
+$("shareBtn").onclick=async()=>{const url=location.href.split("#")[0],msg="Rejoins mon défi de course : compare tes records avec les miens 🏃";
+ try{if(navigator.share){await navigator.share({title:"Running Challenge",text:msg,url});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(msg+" "+url);toast("Lien copié !");return}catch(e){}
+ $("shareUrl").value=url;$("shareBox").classList.remove("hidden");$("shareUrl").select()};
+$("shareCopy").onclick=()=>{$("shareUrl").select();try{document.execCommand("copy");toast("Lien copié.")}catch(e){}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.entries)S=d}catch(e){}
+render();
+</script></body></html>
